@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Cifrador Personal</title>
+<style>
+body {
+  background: #111;
+  color: #eee;
+  font-family: Arial;
+  padding: 20px;
+}
+textarea {
+  width: 100%;
+  height: 120px;
+  font-size: 18px;
+  padding: 10px;
+  border-radius: 8px;
+}
+button {
+  padding: 10px 18px;
+  margin: 5px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+#keyboard {
+  margin-top: 20px;
+  padding: 10px;
+  background: #222;
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.key {
+  display: inline-block;
+  background: #333;
+  padding: 10px 12px;
+  margin: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 20px;
+}
+.spacebar {
+  width: 60%;
+  text-align: center;
+}
+#modeButtons button { background:#444; color:white; }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .key { font-size: 16px; padding: 8px; }
+  .spacebar { width: 90%; }
+}
+</style>
+</head>
+<body>
+<h2>Cifrador / Descifrador</h2>
+<textarea id="input" placeholder="Escribe aquí..."></textarea>
+<br><br>
+<button onclick="encryptText()">Cifrar</button>
+<button onclick="decryptText()">Descifrar</button>
+
+<h3>Teclado flotante</h3>
+<div id="modeButtons">
+  <button onclick="setMode(1)">Abecedario normal</button>
+  <button onclick="setMode(2)">Símbolos individuales</button>
+  <button onclick="setMode(3)">Códigos completos</button>
+</div>
+
+<div id="keyboard"></div>
+
+<script>
+// Diccionario
+const cipher = {
+  "A": "I♫","B": "Vᚠ","C": "Xᚢ","D": "Cᚦ","E": "Dᚨ","F": "Cᚱ","G": "Xᚲ","H": "Xᚹ","I": "Cᚷ","J": "Mᚺ",
+  "K": "Xᚾ","L": "Vᛁ","M": "Vᛃ","N": "Xᛇ","Ñ": "Xᛈ","O": "Vᛉ","P": "Lᛋ","Q": "Mᛏ","R": "Vᛒ","S": "Xᛖ",
+  "T": "Mᛗ","U": "Vᛚ","V": "Cᛜ","W": "Mᛝ","X": "Cᛞ","Y": "Xᛟ","Z": "X♩"
+};
+
+const decipher = {};
+for (let l in cipher) decipher[cipher[l]] = l;
+
+function encryptText() {
+  const t = document.getElementById('input').value.toUpperCase();
+  let out = '';
+  for (let c of t) out += (cipher[c] || c) + ' ';
+  document.getElementById('input').value = out.trim();
+}
+
+function decryptText() {
+  const parts = document.getElementById('input').value.split(/\s+/);
+  let out = '';
+  for (let p of parts) out += (decipher[p] || p);
+  document.getElementById('input').value = out;
+}
+
+let mode = 1;
+
+function setMode(m) {
+  mode = m;
+  renderKeyboard();
+}
+
+function renderKeyboard() {
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+
+  if (mode === 1) {
+    const letters = Object.keys(cipher);
+    letters.forEach(l => addKey(l));
+  }
+
+  if (mode === 2) {
+    const symbols = new Set();
+    Object.values(cipher).forEach(code => {
+      for (let char of code) symbols.add(char);
+    });
+    [...symbols].forEach(s => addKey(s));
+  }
+
+  if (mode === 3) {
+    for (let l in cipher) addKey(cipher[l]);
+  }
+
+  addSpaceBar();
+}
+
+function addKey(val) {
+  const kb = document.getElementById('keyboard');
+  const k = document.createElement('div');
+  k.className = 'key';
+  k.textContent = val;
+  k.onclick = () => {
+    document.getElementById('input').value += val;
+  };
+  kb.appendChild(k);
+}
+
+function addSpaceBar() {
+  const kb = document.getElementById('keyboard');
+  const space = document.createElement('div');
+  space.className = 'key spacebar';
+  space.textContent = 'ESPACIO';
+  space.onclick = () => {
+    document.getElementById('input').value += ' ';
+  };
+  kb.appendChild(space);
+}
+
+renderKeyboard();
+</script>
+</body>
+</html>
